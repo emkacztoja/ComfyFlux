@@ -9,7 +9,8 @@ import {
     Image as ImageIcon,
     ChevronDown,
     ChevronUp,
-    RefreshCw
+    RefreshCw,
+    X
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
@@ -120,12 +121,12 @@ const ImageUploader = ({
                 )}
             >
                 {preview ? (
-                    <>
-                        <img src={preview} alt={label} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <div className="w-full h-full p-2 flex items-center justify-center bg-zinc-950/50">
+                        <img src={preview} alt={label} className="max-w-full max-h-full object-contain" />
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                             <Upload className="text-white w-8 h-8" />
                         </div>
-                    </>
+                    </div>
                 ) : (
                     <div className="flex flex-col items-center gap-2 text-zinc-500 group-hover:text-zinc-400">
                         <Upload className="w-8 h-8" />
@@ -180,6 +181,8 @@ export default function Dashboard() {
     const [resultImage, setResultImage] = useState<string | null>(null);
     const [status, setStatus] = useState<string>("");
     const [progress, setProgress] = useState(0);
+    const [preview, setPreview] = useState<string | null>(null);
+    const [selectedImage, setSelectedImage] = useState<any | null>(null);
     const [clientId] = useState(() => Math.random().toString(36).substring(7));
     const [gallery, setGallery] = useState<any[]>([]);
 
@@ -242,6 +245,7 @@ export default function Dashboard() {
 
         setIsGenerating(true);
         setResultImage(null);
+        setPreview(null);
         setStatus("Starting...");
         setProgress(0);
 
@@ -253,6 +257,7 @@ export default function Dashboard() {
 
             if (data.type === "executing") {
                 const node = data.data.node;
+                if (node === "100") setPreview(null); // Reset preview when starting generation node
                 if (node) {
                     setStatus(NODE_LABELS[node] || `Running node ${node}...`);
                 } else {
@@ -262,6 +267,8 @@ export default function Dashboard() {
             } else if (data.type === "progress") {
                 const { value, max } = data.data;
                 setProgress(Math.round((value / max) * 100));
+            } else if (data.type === "preview") {
+                setPreview(data.data);
             }
         };
 
@@ -466,8 +473,17 @@ export default function Dashboard() {
                                     </a>
                                 </div>
                             ) : isGenerating ? (
-                                <div className="space-y-6 w-full max-w-xs">
-                                    <div className="space-y-4">
+                                <div className="space-y-6 w-full max-w-xs flex flex-col items-center">
+                                    {preview && (
+                                        <motion.div
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            className="w-full flex-1 flex items-center justify-center rounded-lg overflow-hidden border border-zinc-800 bg-black/20 mb-4 min-h-[200px]"
+                                        >
+                                            <img src={preview} alt="Live preview" className="max-w-full max-h-full object-contain" />
+                                        </motion.div>
+                                    )}
+                                    <div className="space-y-4 w-full">
                                         <div className="relative h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
                                             <motion.div
                                                 initial={{ width: 0 }}
@@ -515,12 +531,9 @@ export default function Dashboard() {
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                         {gallery.map((img) => (
-                            <motion.div
-                                key={img.id}
-                                layout
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="group relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800"
+                            <div
+                                className="group relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 cursor-zoom-in"
+                                onClick={() => setSelectedImage(img)}
                             >
                                 <img src={img.url} alt={img.prompt || "Generated image"} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
 
@@ -531,23 +544,78 @@ export default function Dashboard() {
                                         <a
                                             href={img.url}
                                             download={`generated-${img.id}.png`}
+                                            onClick={(e) => e.stopPropagation()}
                                             className="flex-1 bg-zinc-100 text-zinc-900 text-[10px] font-bold py-1.5 rounded flex items-center justify-center gap-1 hover:bg-white"
                                         >
                                             Download
                                         </a>
                                         <button
-                                            onClick={() => removeFromGallery(img.id)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                removeFromGallery(img.id);
+                                            }}
                                             className="p-1.5 bg-red-500/20 text-red-500 rounded hover:bg-red-500 hover:text-white transition-colors"
                                         >
                                             <RefreshCw className="w-3.5 h-3.5 rotate-45" />
                                         </button>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         ))}
                     </div>
                 </div>
             )}
+
+            {/* Image Viewer Modal */}
+            <AnimatePresence>
+                {selectedImage && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 md:p-12"
+                        onClick={() => setSelectedImage(null)}
+                    >
+                        <motion.button
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            className="absolute top-8 right-8 p-3 bg-zinc-800 text-zinc-100 rounded-full hover:bg-zinc-700 transition-colors"
+                        >
+                            <RefreshCw className="w-6 h-6 rotate-45" />
+                        </motion.button>
+
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            className="relative w-full h-full flex flex-col items-center justify-center gap-8"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex-1 w-full flex items-center justify-center">
+                                <img
+                                    src={selectedImage.url}
+                                    alt={selectedImage.prompt}
+                                    className="max-w-full max-h-full object-contain shadow-2xl rounded-lg"
+                                />
+                            </div>
+
+                            <div className="w-full max-w-3xl space-y-4 bg-zinc-900/50 backdrop-blur-md p-6 rounded-2xl border border-zinc-800">
+                                <div className="flex items-center justify-between">
+                                    <p className="text-zinc-100 font-medium">{selectedImage.prompt}</p>
+                                    <a
+                                        href={selectedImage.url}
+                                        download={`artifact-${selectedImage.id}.png`}
+                                        className="px-6 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-lg transition-colors flex items-center gap-2"
+                                    >
+                                        Download Raw
+                                    </a>
+                                </div>
+                                <p className="text-xs text-zinc-500 uppercase tracking-widest">Captured on {new Date(selectedImage.timestamp).toLocaleString()}</p>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <footer className="mt-20 text-zinc-600 text-[10px] uppercase tracking-[0.2em] font-bold">
                 ComfyUI Next.js Proxy v1.0

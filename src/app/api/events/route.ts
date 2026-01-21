@@ -19,12 +19,21 @@ export async function GET(request: Request) {
             const ws = new WebSocket(wsUrl);
             const encoder = new TextEncoder();
 
-            ws.onmessage = (event) => {
+            ws.onmessage = async (event) => {
                 try {
-                    const data = JSON.parse(event.data.toString());
-                    // We only care about progress and executing events
-                    if (["progress", "executing", "status"].includes(data.type)) {
-                        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+                    if (typeof event.data === "string") {
+                        const data = JSON.parse(event.data);
+                        // We only care about progress and executing events
+                        if (["progress", "executing", "status"].includes(data.type)) {
+                            controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+                        }
+                    } else {
+                        // Binary data - preview image
+                        // Skip first 8 bytes (ComfyUI specific header)
+                        const buffer = event.data instanceof Blob ? await event.data.arrayBuffer() : event.data;
+                        const previewData = buffer.slice(8);
+                        const base64 = Buffer.from(previewData).toString("base64");
+                        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "preview", data: `data:image/jpeg;base64,${base64}` })}\n\n`));
                     }
                 } catch (e) {
                     console.error("WS Message Error:", e);
@@ -32,7 +41,11 @@ export async function GET(request: Request) {
             };
 
             ws.onclose = () => {
-                controller.close();
+                try {
+                    controller.close();
+                } catch (e) {
+                    // Ignore "Controller is already closed" errors
+                }
             };
 
             ws.onerror = (error) => {
