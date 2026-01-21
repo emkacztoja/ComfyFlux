@@ -1,0 +1,364 @@
+{
+  "99": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "100": {
+    "inputs": {
+      "noise": [
+        "102",
+        0
+      ],
+      "guider": [
+        "139",
+        0
+      ],
+      "sampler": [
+        "99",
+        0
+      ],
+      "sigmas": [
+        "109",
+        0
+      ],
+      "latent_image": [
+        "106",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "101": {
+    "inputs": {
+      "samples": [
+        "100",
+        0
+      ],
+      "vae": [
+        "105",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "102": {
+    "inputs": {
+      "noise_seed": 505338517597202
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "103": {
+    "inputs": {
+      "unet_name": "flux-2-klein-9b-fp8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "105": {
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "106": {
+    "inputs": {
+      "width": [
+        "115",
+        1
+      ],
+      "height": [
+        "115",
+        2
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "Empty Flux 2 Latent"
+    }
+  },
+  "109": {
+    "inputs": {
+      "steps": 4,
+      "width": [
+        "115",
+        1
+      ],
+      "height": [
+        "115",
+        2
+      ]
+    },
+    "class_type": "Flux2Scheduler",
+    "_meta": {
+      "title": "Flux2Scheduler"
+    }
+  },
+  "115": {
+    "inputs": {
+      "megapixels": 2,
+      "multiple_of": 16,
+      "resize_mode": "crop",
+      "upscale_method": "lanczos",
+      "resolution": "1280x1616",
+      "image": [
+        "148",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixelsX",
+    "_meta": {
+      "title": "Image 1"
+    }
+  },
+  "117": {
+    "inputs": {
+      "images": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image"
+    }
+  },
+  "118": {
+    "inputs": {
+      "images": [
+        "161",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image"
+    }
+  },
+  "119": {
+    "inputs": {
+      "rgthree_comparer": {
+        "images": [
+          {
+            "name": "A",
+            "selected": true,
+            "url": "/api/view?filename=rgthree.compare._temp_kuzii_00003_.png&type=temp&subfolder=&rand=0.8924028074118858"
+          },
+          {
+            "name": "B",
+            "selected": true,
+            "url": "/api/view?filename=rgthree.compare._temp_kuzii_00004_.png&type=temp&subfolder=&rand=0.9867500316303472"
+          }
+        ]
+      },
+      "image_a": [
+        "115",
+        0
+      ],
+      "image_b": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "Image Comparer (rgthree)",
+    "_meta": {
+      "title": "Image Comparer (rgthree)"
+    }
+  },
+  "133": {
+    "inputs": {
+      "megapixels": 2,
+      "multiple_of": 16,
+      "resize_mode": "crop",
+      "upscale_method": "lanczos",
+      "resolution": "1248x1664",
+      "image": [
+        "149",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixelsX",
+    "_meta": {
+      "title": "Image 2"
+    }
+  },
+  "139": {
+    "inputs": {
+      "model": [
+        "103",
+        0
+      ],
+      "conditioning": [
+        "156",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "BasicGuider"
+    }
+  },
+  "148": {
+    "inputs": {
+      "image": "Donald_Trump_official_portrait.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "149": {
+    "inputs": {
+      "image": "Nicolás_Maduro,_president_of_Venezuela_(2016)_cropped.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "150": {
+    "inputs": {
+      "clip_name": "qwen_3_8b_fp8mixed.safetensors",
+      "type": "flux2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP"
+    }
+  },
+  "156": {
+    "inputs": {
+      "prompt": "the men are having campfire together at night",
+      "vl_megapixels": 0,
+      "max_images_allowed": "2",
+      "clip": [
+        "150",
+        0
+      ],
+      "vae": [
+        "105",
+        0
+      ],
+      "image1": [
+        "115",
+        0
+      ],
+      "image2": [
+        "133",
+        0
+      ],
+      "image3": [
+        "163",
+        0
+      ]
+    },
+    "class_type": "TextEncodeEditAdvanced",
+    "_meta": {
+      "title": "TextEncodeEditAdvanced"
+    }
+  },
+  "159": {
+    "inputs": {
+      "direction": "vertical",
+      "match_size": true,
+      "method": "lanczos",
+      "output_all_concatenations": true,
+      "image1": [
+        "115",
+        0
+      ],
+      "image2": [
+        "133",
+        0
+      ],
+      "image3": [
+        "163",
+        0
+      ]
+    },
+    "class_type": "AD_image-concat-advanced",
+    "_meta": {
+      "title": "AD Image Concatenation Advanced"
+    }
+  },
+  "161": {
+    "inputs": {
+      "direction": "horizontal",
+      "match_size": true,
+      "method": "lanczos",
+      "output_all_concatenations": false,
+      "image1": [
+        "159",
+        0
+      ],
+      "image2": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "AD_image-concat-advanced",
+    "_meta": {
+      "title": "AD Image Concatenation Advanced"
+    }
+  },
+  "162": {
+    "inputs": {
+      "image": "18902.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "163": {
+    "inputs": {
+      "megapixels": 2,
+      "multiple_of": 16,
+      "resize_mode": "crop",
+      "upscale_method": "lanczos",
+      "resolution": "1920x1072",
+      "image": [
+        "162",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixelsX",
+    "_meta": {
+      "title": "Image 2"
+    }
+  },
+  "164": {
+    "inputs": {
+      "filename_prefix": "flux2klein",
+      "images": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image"
+    }
+  }
+}

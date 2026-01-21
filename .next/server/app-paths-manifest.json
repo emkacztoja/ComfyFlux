@@ -1,0 +1,9 @@
+{
+  "/page": "app/page.js",
+  "/api/gallery/route": "app/api/gallery/route.js",
+  "/api/settings/route": "app/api/settings/route.js",
+  "/api/upload/route": "app/api/upload/route.js",
+  "/api/events/route": "app/api/events/route.js",
+  "/api/generate/route": "app/api/generate/route.js",
+  "/api/status/route": "app/api/status/route.js"
+}
