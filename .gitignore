@@ -1,1 +1,8 @@
 node_modules
+.next
+.env*
+.DS_Store
+gallery.json
+gallery_old.json
+settings.json
+*.local

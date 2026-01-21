@@ -579,9 +579,10 @@ export default function Dashboard() {
                         <motion.button
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="absolute top-8 right-8 p-3 bg-zinc-800 text-zinc-100 rounded-full hover:bg-zinc-700 transition-colors"
+                            onClick={() => setSelectedImage(null)}
+                            className="absolute top-4 right-4 md:top-8 md:right-8 p-4 bg-zinc-800/80 text-zinc-100 rounded-full hover:bg-zinc-700 transition-colors z-[110] backdrop-blur-md border border-zinc-700 shadow-xl"
                         >
-                            <RefreshCw className="w-6 h-6 rotate-45" />
+                            <X className="w-6 h-6" />
                         </motion.button>
 
                         <motion.div
